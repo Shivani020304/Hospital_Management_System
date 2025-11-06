@@ -1,0 +1,371 @@
+/* Filter Buttons */
+.filter-buttons {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 10px 20px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: #667eea;
+}
+
+/* Appointments Grid */
+.appointments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Appointment Detail Card */
+.appointment-detail-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.appointment-detail-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Card Header */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+padding: 20px;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white;
+}
+.doctor-card .card-header {
+background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+.doctor-info-section {
+display: flex;
+align-items: center;
+gap: 15px;
+}
+.doctor-avatar {
+width: 50px;
+height: 50px;
+background: rgba(255, 255, 255, 0.3);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+}
+.card-header h3 {
+margin: 0;
+font-size: 18px;
+color: white;
+}
+.specialization-text {
+margin: 5px 0 0 0;
+font-size: 13px;
+color: rgba(255, 255, 255, 0.9);
+}
+.status-badge-large {
+padding: 8px 16px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 700;
+color: white;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+/* Card Body */
+.card-body {
+padding: 20px;
+}
+.detail-row {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 12px;
+font-size: 14px;
+}
+.detail-label {
+font-weight: 600;
+color: #666;
+min-width: 100px;
+}
+.detail-value {
+color: #333;
+flex: 1;
+}
+/* Card Footer */
+.card-footer {
+padding: 15px 20px;
+background: #f8f9fa;
+border-top: 1px solid #e0e0e0;
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+}
+.action-button {
+flex: 1;
+padding: 10px 15px;
+border: none;
+border-radius: 8px;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+min-width: 120px;
+}
+.view-btn {
+background: #667eea;
+color: white;
+}
+.view-btn:hover {
+background: #5568d3;
+transform: translateY(-2px);
+}
+.feedback-btn {
+background: #ffc107;
+color: #333;
+}
+.feedback-btn:hover {
+background: #ffb300;
+transform: translateY(-2px);
+}
+.complete-btn {
+background: #4caf50;
+color: white;
+}
+.complete-btn:hover {
+background: #43a047;
+transform: translateY(-2px);
+}
+.pending-message {
+margin: 0;
+color: #ff9800;
+font-size: 14px;
+font-weight: 600;
+text-align: center;
+width: 100%;
+}
+/* Pending Appointments Section */
+.pending-section {
+margin-top: 30px;
+}
+.section-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 20px;
+}
+.section-header h3 {
+margin: 0;
+color: #333;
+font-size: 20px;
+}
+.badge {
+background: #667eea;
+color: white;
+padding: 5px 15px;
+border-radius: 20px;
+font-size: 13px;
+font-weight: 600;
+}
+/* Pending Appointments Grid */
+.pending-appointments-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+gap: 25px;
+}
+/* Pending Appointment Card */
+.pending-appointment-card {
+background: white;
+border-radius: 15px;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+overflow: hidden;
+border-left: 5px solid #ff9800;
+}
+.pending-card-header {
+padding: 20px;
+background: #fff8e1;
+border-bottom: 1px solid #ffe0b2;
+}
+.patient-info {
+display: flex;
+align-items: center;
+gap: 15px;
+}
+.patient-avatar {
+width: 50px;
+height: 50px;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+color: white;
+}
+.patient-info h4 {
+margin: 0;
+font-size: 18px;
+color: #333;
+}
+.patient-id {
+margin: 5px 0 0 0;
+font-size: 12px;
+color: #999;
+}
+/* Pending Card Body */
+.pending-card-body {
+padding: 20px;
+}
+.pending-card-body .detail-row {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 10px;
+}
+.pending-card-body .icon {
+font-size: 16px;
+width: 25px;
+}
+.pending-card-body .label {
+font-weight: 600;
+color: #666;
+font-size: 13px;
+min-width: 80px;
+}
+.pending-card-body .value {
+color: #333;
+font-size: 14px;
+}
+.full-width {
+width: 100%;
+margin-top: 15px;
+}
+.reason-box,
+.notes-box {
+background: #f8f9fa;
+padding: 15px;
+border-radius: 8px;
+margin: 10px 0;
+font-size: 14px;
+color: #555;
+line-height: 1.6;
+border-left: 3px solid #667eea;
+}
+.notes-box {
+border-left-color: #ffc107;
+}
+/* Pending Card Actions */
+.pending-card-actions {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+padding: 0 20px 15px 20px;
+}
+.approve-btn {
+background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+color: white;
+padding: 12px;
+border: none;
+border-radius: 8px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+.approve-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+}
+.approve-btn:disabled {
+background: #ccc;
+cursor: not-allowed;
+transform: none;
+}
+.reject-btn {
+background: linear-gradient(135deg, #f44336 0%, #e53935 100%);
+color: white;
+padding: 12px;
+border: none;
+border-radius: 8px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+.reject-btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+}
+.reject-btn:disabled {
+background: #ccc;
+cursor: not-allowed;
+transform: none;
+}
+/* View History Button */
+.view-history-btn {
+width: calc(100% - 40px);
+margin: 0 20px 20px 20px;
+padding: 10px;
+background: #667eea;
+color: white;
+border: none;
+border-radius: 8px;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+.view-history-btn:hover {
+background: #5568d3;
+transform: translateY(-2px);
+}
+/* Empty Pending */
+.empty-pending {
+background: #e8f5e9;
+padding: 30px;
+border-radius: 10px;
+text-align: center;
+color: #4caf50;
+font-size: 16px;
+font-weight: 600;
+}
+/* Responsive */
+@media (max-width: 768px) {
+.appointments-grid {
+grid-template-columns: 1fr;
+}
+.pending-appointments-grid {
+grid-template-columns: 1fr;
+}
+.filter-buttons {
+flex-direction: column;
+}
+.filter-btn {
+width: 100%;
+}
+}
