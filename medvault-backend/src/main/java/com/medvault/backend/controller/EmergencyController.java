@@ -29,9 +29,9 @@ public class EmergencyController {
         }
     }
     
-    @GetMapping("/patient")
+    @GetMapping("/patient/{userId}")
     public ResponseEntity<?> getPatientEmergencyRequests(
-            @RequestHeader("User-Id") Long userId) {
+            @PathVariable Long userId) {
         try {
             List<EmergencyResponseDTO> requests = 
                 emergencyService.getPatientEmergencyRequests(userId);

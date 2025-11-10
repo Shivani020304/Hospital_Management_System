@@ -13,6 +13,14 @@ import Prescriptions from './pages/patient/Prescriptions';
 import EmergencyRequest from './pages/patient/EmergencyRequest';
 import DocumentPermissions from './pages/patient/DocumentPermissions';
 import Reviews from './pages/patient/Reviews';
+import DoctorProfile from './pages/doctor/DoctorProfiles';
+import CreateSlots from './pages/doctor/CreateSlots';
+import BookingRequests from './pages/doctor/BookingRequests';
+import PatientList from './pages/doctor/PatientList';
+import MedicalRecordsView from './pages/doctor/MedicalRecordsView';
+// import ReviewsRatings from './pages/doctor/ReviewsRatings';
+// import EmergencyRequests from './pages/doctor/EmergencyRequests';
+// import DocumentVerification from './pages/doctor/DocumentVerification';
 
 function App() {
   return (
@@ -42,6 +50,18 @@ function App() {
         {/* Doctor routes */}
         <Route path="/doctor/dashboard" element={<DoctorDashboard />} />
         <Route path="/doctor/appointments" element={<DoctorAppointments />} />
+        <Route path="/doctor/profile" element={<DoctorProfile />} />
+        <Route path="/doctor/slots" element={<CreateSlots />} />
+        <Route path="/doctor/requests" element={<BookingRequests/>} />
+        <Route path="/doctor/patients" element={<PatientList />} />
+        <Route path="/doctor/records" element={<MedicalRecordsView/>} />
+        {/* <Route path="/doctor/reviews" element={<ReviewsRatings />} />
+        <Route path="/doctor/emergency" element={<EmergencyRequests/>} /> 
+        <Route path="/doctor/verify" element={<DocumentVerification />} />  */}
+
+
+
+
         
         {/* Admin route (placeholder) */}
         <Route path="/admin/dashboard" element={<h1>Admin Dashboard</h1>} />
