@@ -43,14 +43,14 @@
   cursor: pointer;
 }
 
-.records-grid {
+/* .records-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 24px;
   margin-top: 24px;
-}
+} */
 
-.record-card {
+/* .record-card {
   background: white;
   border-radius: 16px;
   padding: 24px;
@@ -58,12 +58,12 @@
   transition: all 0.3s ease;
   display: flex;
   gap: 20px;
-}
+} */
 
-.record-card:hover {
+/* .record-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
+} */
 
 .record-icon {
   font-size: 48px;
@@ -81,27 +81,27 @@
   flex: 1;
 }
 
-.record-content h4 {
+/* .record-content h4 {
   margin: 0 0 8px 0;
   color: #2d3748;
   font-size: 18px;
   font-weight: 700;
-}
+} */
 
-.record-type {
+/* .record-type {
   color: #667eea;
   font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   margin: 0 0 12px 0;
-}
+} */
 
-.record-description {
+/* .record-description {
   color: #718096;
   font-size: 14px;
   margin: 0 0 16px 0;
   line-height: 1.6;
-}
+} */
 
 .record-meta {
   display: flex;
@@ -109,14 +109,14 @@
   font-size: 13px;
   color: #a0aec0;
 }
-
+/* 
 .record-actions {
   display: flex;
   gap: 8px;
   margin-top: 16px;
-}
+} */
 
-.view-btn, .download-btn, .delete-btn {
+/* .view-btn, .download-btn, .delete-btn {
   flex: 1;
   padding: 8px 12px;
   border: none;
@@ -125,9 +125,9 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-}
+} */
 
-.view-btn {
+/* .view-btn {
   background: #667eea;
   color: white;
 }
@@ -140,23 +140,23 @@
 .download-btn {
   background: #27ae60;
   color: white;
-}
+} */
 
-.download-btn:hover {
+/* .download-btn:hover {
   background: #229954;
   transform: translateY(-2px);
 }
 
-.delete-btn {
+ .delete-btn {
   background: #e74c3c;
   color: white;
-}
+}  */
 
-.delete-btn:hover {
+ /* .delete-btn:hover {
   background: #c0392b;
   transform: translateY(-2px);
-}
-
+} */
+/* 
 @media (max-width: 768px) {
   .records-grid {
     grid-template-columns: 1fr;
@@ -164,5 +164,89 @@
   
   .record-card {
     flex-direction: column;
+  }
+}  */
+
+
+.records-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* Each record card box */
+.record-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column; /* title on top, buttons at bottom */
+  justify-content: space-between; /* push actions to bottom */
+  min-height: 180px;
+  transition: all 0.3s ease;
+}
+
+.record-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.record-card h4 {
+  font-size: 18px;
+  color: #2d3748;
+  margin-bottom: 6px;
+}
+
+.record-type {
+  color: #667eea;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.record-description {
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.5;
+  flex-grow: 1; /* pushes buttons down */
+}
+
+/* ✅ Action buttons (horizontal row) */
+.record-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.view-btn,
+.download-btn,
+.delete-btn {
+  flex: 1; /* equal width buttons */
+  padding: 8px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.view-btn { background: #667eea; }
+.view-btn:hover { background: #5568d3; }
+
+.download-btn { background: #27ae60; }
+.download-btn:hover { background: #229954; }
+
+.delete-btn { background: #e74c3c; }
+.delete-btn:hover { background: #c0392b; }
+
+@media (max-width: 768px) {
+  .records-grid {
+    grid-template-columns: 1fr;
   }
 }

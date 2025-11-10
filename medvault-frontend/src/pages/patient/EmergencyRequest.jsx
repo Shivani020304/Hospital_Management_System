@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import emergencyService from '../../services/EmergencyService';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { PATIENT_MENU } from '../../utils/constants';
-//import '../../styles/Emergency.css';
+import '../../styles/EmergencyRequest.css';
 
 function EmergencyRequest() {
   const navigate = useNavigate();
@@ -12,6 +13,8 @@ function EmergencyRequest() {
   const [emergencyRequests, setEmergencyRequests] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
   const [requestData, setRequestData] = useState({
     urgencyLevel: 'HIGH',
@@ -21,27 +24,6 @@ function EmergencyRequest() {
     additionalInfo: ''
   });
 
-  // Sample emergency requests
-  const sampleRequests = [
-    {
-      id: 1,
-      urgencyLevel: 'HIGH',
-      symptoms: 'Severe chest pain, difficulty breathing',
-      status: 'PENDING',
-      timestamp: '2024-10-30 14:30:00',
-      respondedBy: null
-    },
-    {
-      id: 2,
-      urgencyLevel: 'MEDIUM',
-      symptoms: 'High fever, severe headache',
-      status: 'RESPONDED',
-      timestamp: '2024-10-29 10:15:00',
-      respondedBy: 'Dr. Sarah Smith',
-      response: 'Emergency team dispatched. Please go to nearest ER.'
-    }
-  ];
-
   useEffect(() => {
     if (!authService.isAuthenticated()) {
       navigate('/login');
@@ -50,49 +32,61 @@ function EmergencyRequest() {
 
     const userData = authService.getCurrentUser();
     setUser(userData);
-    setRequestData({
-      ...requestData,
+    setRequestData(prev => ({
+      ...prev,
       contactNumber: userData.phone || ''
-    });
+    }));
     loadRequests();
   }, [navigate]);
 
   const loadRequests = async () => {
     try {
       setLoading(true);
-      // TODO: Load from API
-      
-      setTimeout(() => {
-        setEmergencyRequests(sampleRequests);
-        setLoading(false);
-      }, 500);
-      
+      const data = await emergencyService.getPatientEmergencyRequests();
+      setEmergencyRequests(data);
     } catch (error) {
       console.error('Error loading requests:', error);
+      setError('Failed to load emergency requests');
+    } finally {
       setLoading(false);
     }
   };
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setRequestData({
+      ...requestData,
+      [name]: value
+    });
+    if (error) setError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setSuccess('');
 
     if (!requestData.symptoms.trim()) {
-      alert('Please describe your emergency');
+      setError('Please describe your emergency');
+      return;
+    }
+
+    if (!requestData.location.trim()) {
+      setError('Please provide your location');
       return;
     }
 
     if (!requestData.contactNumber.trim()) {
-      alert('Please provide contact number');
+      setError('Please provide contact number');
       return;
     }
 
     try {
       setSubmitting(true);
       
-      // TODO: Submit to backend
-      // await emergencyService.createRequest(requestData);
+      await emergencyService.createEmergencyRequest(requestData);
 
-      alert('🚨 Emergency request sent! Medical team will respond shortly.');
+      setSuccess('🚨 Emergency request sent successfully! Medical team will respond shortly.');
       
       setRequestData({
         urgencyLevel: 'HIGH',
@@ -103,9 +97,10 @@ function EmergencyRequest() {
       });
       
       loadRequests();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       
     } catch (error) {
-      alert('Failed to submit request: ' + error.toString());
+      setError('Failed to submit request: ' + error.toString());
     } finally {
       setSubmitting(false);
     }
@@ -160,6 +155,18 @@ function EmergencyRequest() {
             <p>For life-threatening emergencies, call <strong>108</strong> or go to nearest hospital immediately</p>
           </div>
 
+          {error && (
+            <div className="alert alert-error">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="alert alert-success">
+              {success}
+            </div>
+          )}
+
           <div className="emergency-layout">
             <div className="request-form-section">
               <div className="form-card emergency-form">
@@ -172,10 +179,11 @@ function EmergencyRequest() {
                   <div className="form-group">
                     <label>Urgency Level *</label>
                     <select
+                      name="urgencyLevel"
                       value={requestData.urgencyLevel}
-                      onChange={(e) => setRequestData({...requestData, urgencyLevel: e.target.value})}
+                      onChange={handleChange}
                       className="form-input"
-                      style={{ borderLeftColor: getUrgencyColor(requestData.urgencyLevel) }}
+                      style={{ borderLeftColor: getUrgencyColor(requestData.urgencyLevel), borderLeftWidth: '5px' }}
                       required
                     >
                       <option value="CRITICAL">🔴 Critical - Life Threatening</option>
@@ -183,13 +191,17 @@ function EmergencyRequest() {
                       <option value="MEDIUM">🟡 Medium - Important</option>
                       <option value="LOW">🟢 Low - Non-Urgent</option>
                     </select>
+                    <p className="helper-text">
+                      Select the urgency level to help doctors prioritize
+                    </p>
                   </div>
 
                   <div className="form-group">
                     <label>Symptoms / Emergency Description *</label>
                     <textarea
+                      name="symptoms"
                       value={requestData.symptoms}
-                      onChange={(e) => setRequestData({...requestData, symptoms: e.target.value})}
+                      onChange={handleChange}
                       className="form-input form-textarea"
                       placeholder="Describe your symptoms or emergency situation in detail..."
                       rows="5"
@@ -201,8 +213,9 @@ function EmergencyRequest() {
                     <label>Current Location *</label>
                     <input
                       type="text"
+                      name="location"
                       value={requestData.location}
-                      onChange={(e) => setRequestData({...requestData, location: e.target.value})}
+                      onChange={handleChange}
                       className="form-input"
                       placeholder="Enter your current address"
                       required
@@ -213,8 +226,9 @@ function EmergencyRequest() {
                     <label>Contact Number *</label>
                     <input
                       type="tel"
+                      name="contactNumber"
                       value={requestData.contactNumber}
-                      onChange={(e) => setRequestData({...requestData, contactNumber: e.target.value})}
+                      onChange={handleChange}
                       className="form-input"
                       placeholder="Emergency contact number"
                       required
@@ -224,8 +238,9 @@ function EmergencyRequest() {
                   <div className="form-group">
                     <label>Additional Information</label>
                     <textarea
+                      name="additionalInfo"
                       value={requestData.additionalInfo}
-                      onChange={(e) => setRequestData({...requestData, additionalInfo: e.target.value})}
+                      onChange={handleChange}
                       className="form-input form-textarea"
                       placeholder="Any allergies, current medications, medical history..."
                       rows="3"
@@ -244,8 +259,8 @@ function EmergencyRequest() {
             </div>
 
             <div className="requests-sidebar">
-              <div className="sidebar-card">
-                <h3>Emergency Contacts</h3>
+              <div className="sidebar-card emergency-contacts-card">
+                <h3>🚨 Emergency Contacts</h3>
                 <div className="emergency-contacts">
                   <div className="contact-item">
                     <span className="contact-icon">🚑</span>
@@ -272,18 +287,18 @@ function EmergencyRequest() {
               </div>
 
               <div className="sidebar-card">
-                <h3>Your Emergency Requests</h3>
+                <h3>📋 Your Emergency Requests</h3>
                 
                 {loading && <LoadingSpinner />}
 
                 {!loading && emergencyRequests.length === 0 && (
-                  <p className="no-requests">No requests yet</p>
+                  <p className="no-requests">No emergency requests yet</p>
                 )}
 
                 {!loading && emergencyRequests.length > 0 && (
                   <div className="requests-scroll">
                     {emergencyRequests.map(request => (
-                      <div key={request.id} className="mini-request-card">
+                      <div key={request.emergencyId} className="mini-request-card">
                         <div className="request-header">
                           <span 
                             className="urgency-badge"
@@ -299,11 +314,18 @@ function EmergencyRequest() {
                           </span>
                         </div>
                         <p className="request-symptoms">{request.symptoms}</p>
-                        <p className="request-time">📅 {request.timestamp}</p>
-                        {request.respondedBy && (
-                          <p className="request-responder">
-                            👨‍⚕️ Responded by: {request.respondedBy}
-                          </p>
+                        <p className="request-time">📅 {request.createdAt}</p>
+                        {request.respondedByName && (
+                          <div className="responder-info">
+                            <p className="request-responder">
+                              👨‍⚕️ {request.respondedByName}
+                            </p>
+                            {request.responseMessage && (
+                              <p className="response-message">
+                                💬 {request.responseMessage}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </div>
                     ))}

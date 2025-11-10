@@ -1,0 +1,332 @@
+/* Emergency Header */
+.emergency-header {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+}
+
+.emergency-alert {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+  border: 3px solid #e74c3c;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 32px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.2);
+}
+
+.emergency-alert h2 {
+  margin: 0 0 12px 0;
+  color: #c0392b;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.emergency-alert p {
+  margin: 0;
+  color: #e74c3c;
+  font-size: 16px;
+}
+
+.emergency-alert strong {
+  font-size: 20px;
+  color: #c0392b;
+  background: white;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+/* Emergency Layout */
+.emergency-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 30px;
+}
+
+/* Emergency Form */
+.emergency-form {
+  border-left: 5px solid #e74c3c;
+}
+
+.emergency-form h3 {
+  color: #c0392b;
+  border-bottom-color: #e74c3c;
+}
+
+.form-description {
+  color: #718096;
+  margin: -12px 0 24px 0;
+  font-size: 14px;
+}
+
+.helper-text {
+  font-size: 13px;
+  color: #a0aec0;
+  margin: 8px 0 0 0;
+  font-style: italic;
+}
+
+/* Emergency Submit Button */
+.emergency-submit-btn {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4) !important;
+}
+
+.emergency-submit-btn:hover {
+  box-shadow: 0 8px 25px rgba(231, 76, 60, 0.5) !important;
+}
+
+/* Emergency Contacts Card */
+.emergency-contacts-card {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+  border-left: 5px solid #e74c3c;
+}
+
+.emergency-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contact-item {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.contact-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.2);
+}
+
+.contact-icon {
+  font-size: 36px;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.contact-item h4 {
+  margin: 0 0 4px 0;
+  color: #2d3748;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.contact-number {
+  margin: 0;
+  color: #e74c3c;
+  font-size: 24px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+/* Requests Scroll */
+.requests-scroll {
+  max-height: 500px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 8px;
+}
+
+.requests-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.requests-scroll::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.requests-scroll::-webkit-scrollbar-thumb {
+  background: #e74c3c;
+  border-radius: 10px;
+}
+
+.requests-scroll::-webkit-scrollbar-thumb:hover {
+  background: #c0392b;
+}
+
+/* Mini Request Card */
+.mini-request-card {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+  padding: 16px;
+  border-radius: 12px;
+  border-left: 4px solid #e74c3c;
+  transition: all 0.3s ease;
+}
+
+.mini-request-card:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.2);
+}
+
+.request-header {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.urgency-badge {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.request-symptoms {
+  font-size: 14px;
+  color: #2d3748;
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.request-time {
+  font-size: 12px;
+  color: #a0aec0;
+  margin: 0;
+}
+
+.responder-info {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.request-responder {
+  font-size: 13px;
+  color: #667eea;
+  font-weight: 600;
+  margin: 0 0 6px 0;
+}
+
+.response-message {
+  font-size: 13px;
+  color: #718096;
+  margin: 0;
+  font-style: italic;
+  background: #f8f9ff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 3px solid #667eea;
+}
+
+/* No Requests */
+.no-requests {
+  text-align: center;
+  color: #a0aec0;
+  padding: 40px 20px;
+  font-size: 14px;
+}
+
+.no-requests:before {
+  content: "📋";
+  display: block;
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+/* Alert Messages */
+.alert {
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideDown 0.3s ease;
+}
+
+.alert-error {
+  background: #fff5f5;
+  border: 2px solid #e74c3c;
+  color: #c0392b;
+}
+
+.alert-error:before {
+  content: "⚠";
+  font-size: 20px;
+}
+
+.alert-success {
+  background: #e6ffed;
+  border: 2px solid #48bb78;
+  color: #276749;
+}
+
+.alert-success:before {
+  content: "✓";
+  background: #48bb78;
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .emergency-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .requests-sidebar {
+    order: -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .emergency-alert h2 {
+    font-size: 20px;
+  }
+  
+  .emergency-alert p {
+    font-size: 14px;
+  }
+  
+  .contact-item {
+    padding: 12px;
+  }
+  
+  .contact-icon {
+    font-size: 28px;
+    width: 50px;
+    height: 50px;
+  }
+  
+  .contact-number {
+    font-size: 20px;
+  }
+}

@@ -11,6 +11,7 @@ import PatientProfile from './pages/patient/PatientProfile';
 import MedicalRecords from './pages/patient/MedicalRecords';
 import Prescriptions from './pages/patient/Prescriptions';
 import EmergencyRequest from './pages/patient/EmergencyRequest';
+import DocumentPermissions from './pages/patient/DocumentPermissions';
 import Reviews from './pages/patient/Reviews';
 
 function App() {
@@ -31,8 +32,10 @@ function App() {
         <Route path="/patient/profile" element={<PatientProfile />} />
         <Route path="/patient/Medical-Records" element={<MedicalRecords />} />
         <Route path="/patient/prescriptions" element={<Prescriptions />} />
-        <Route path="/patient/emergency" element={<EmergencyRequest />} />
+        {/* <Route path="/patient/emergency" element={<EmergencyRequest />} /> */}
         <Route path="/patient/Reviews" element={<Reviews />} />
+        <Route path="/patient/emergency" element={<EmergencyRequest />} />
+        <Route path="/patient/permissions" element={<DocumentPermissions />} />
 
 
 
