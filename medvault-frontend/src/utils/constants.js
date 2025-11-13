@@ -5,7 +5,7 @@ export const API_BASE_URL = 'http://localhost:8080/api';
 export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
-  
+
   // Patient routes
   PATIENT_DASHBOARD: '/patient/dashboard',
   PATIENT_PROFILE: '/patient/profile',
@@ -15,20 +15,20 @@ export const ROUTES = {
   PRESCRIPTIONS: '/patient/prescriptions',
   REVIEWS: '/patient/reviews',
   EMERGENCY_REQUEST: '/patient/emergency',
-  DOCUMENT_PERMISSIONS: '/patient/permissions',
-  
+  DOCUMENT_PERMISSIONS: '/patient/documents',
+
   // Doctor routes
   DOCTOR_DASHBOARD: '/doctor/dashboard',
   DOCTOR_PROFILE: '/doctor/profile',
   CREATE_SLOTS: '/doctor/slots',
   DOCTOR_APPOINTMENTS: '/doctor/appointments',
-  BOOKING_REQUESTS: '/doctor/requests',
+  BOOKING_REQUESTS: '/doctor/bookings',
   PATIENTS_LIST: '/doctor/patients',
   DOCTOR_MEDICAL_RECORDS: '/doctor/records',
   REVIEWS_RATINGS: '/doctor/reviews',
   DOCTOR_EMERGENCY: '/doctor/emergency',
   DOCTOR_VERIFY: '/doctor/verify',
-  
+
   // Admin routes
   ADMIN_DASHBOARD: '/admin/dashboard',
   MANAGE_DOCTORS: '/admin/doctors',
@@ -51,6 +51,29 @@ export const APPOINTMENT_STATUS = {
   COMPLETED: 'COMPLETED'
 };
 
+// Emergency Status
+export const EMERGENCY_STATUS = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+};
+
+// Permission Levels
+export const PERMISSION_LEVELS = {
+  VIEW: 'VIEW',
+  EDIT: 'EDIT',
+  FULL: 'FULL'
+};
+
+// Permission Status
+export const PERMISSION_STATUS = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED'
+};
+
 // Status Colors
 export const STATUS_COLORS = {
   PENDING: '#f39c12',
@@ -61,15 +84,12 @@ export const STATUS_COLORS = {
 
 // Menu Items for Patient
 export const PATIENT_MENU = [
-  { icon: '📊', label: 'Dashboard', path: ROUTES.PATIENT_DASHBOARD },
-  { icon: '📅', label: 'Book Appointment', path: ROUTES.BOOK_APPOINTMENT },
-  { icon: '📋', label: 'My Appointments', path: ROUTES.PATIENT_APPOINTMENTS },
-  { icon: '👤', label: 'My Profile', path: ROUTES.PATIENT_PROFILE },
-  { icon: '📁', label: 'Medical Records', path: ROUTES.MEDICAL_RECORDS },
-  { icon: '💊', label: 'Prescriptions', path: ROUTES.PRESCRIPTIONS },
-  { icon: '⭐', label: 'Reviews', path: ROUTES.REVIEWS },
-  { icon: '🚨', label: 'Emergency Request', path: ROUTES.EMERGENCY_REQUEST },
-  { icon: '🔐', label: 'Document Permissions', path: ROUTES.DOCUMENT_PERMISSIONS }
+  { path: '/patient/dashboard', label: 'Dashboard', icon: '🏠' },
+  { path: '/patient/appointments', label: 'My Appointments', icon: '📅' },
+  { path: '/patient/book-appointment', label: 'Book Appointment', icon: '➕' },
+  { path: '/patient/permissions', label: 'Document Permissions', icon: '🔐' },
+  { path: '/patient/reviews', label: 'Reviews & Ratings', icon: '⭐' },
+  { path: '/patient/emergency', label: 'Emergency Request', icon: '🚨' }
 ];
 
 // Menu Items for Doctor

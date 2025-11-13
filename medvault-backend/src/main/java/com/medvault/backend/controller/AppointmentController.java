@@ -33,8 +33,21 @@ public class AppointmentController {
     public ResponseEntity<?> getPatientAppointments(
             @RequestHeader("User-Id") Long userId) {
         try {
-            List<AppointmentResponse> appointments = 
+            List<AppointmentResponse> appointments =
                 appointmentService.getPatientAppointments(userId);
+            return ResponseEntity.ok(appointments);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(new ErrorResponse(e.getMessage()));
+        }
+    }
+
+    @GetMapping("/patient/completed")
+    public ResponseEntity<?> getPatientCompletedAppointments(
+            @RequestHeader("User-Id") Long userId) {
+        try {
+            List<AppointmentResponse> appointments =
+                appointmentService.getPatientCompletedAppointments(userId);
             return ResponseEntity.ok(appointments);
         } catch (Exception e) {
             return ResponseEntity.badRequest()

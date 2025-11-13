@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import medicalRecordService from '../../services/medicalRecordService';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { PATIENT_MENU } from '../../utils/constants';
@@ -64,17 +65,13 @@ function MedicalRecords() {
   const loadRecords = async () => {
     try {
       setLoading(true);
-      // TODO: Replace with actual API call
-      // const data = await medicalRecordService.getMyRecords();
-      
-      // Using sample data for now
-      setTimeout(() => {
-        setRecords(sampleRecords);
-        setLoading(false);
-      }, 500);
-      
+      const data = await medicalRecordService.getMyRecords();
+      setRecords(data);
     } catch (error) {
       console.error('Error loading records:', error);
+      // Fallback to sample data if API fails
+      setRecords(sampleRecords);
+    } finally {
       setLoading(false);
     }
   };
@@ -88,7 +85,7 @@ function MedicalRecords() {
 
   const handleUploadSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!uploadData.file) {
       alert('Please select a file');
       return;
@@ -96,10 +93,9 @@ function MedicalRecords() {
 
     try {
       setUploading(true);
-      
-      // TODO: Implement file upload
-      // await medicalRecordService.uploadRecord(uploadData);
-      
+
+      await medicalRecordService.uploadRecord(uploadData);
+
       alert('✓ Record uploaded successfully!');
       setShowUploadForm(false);
       setUploadData({
@@ -109,7 +105,7 @@ function MedicalRecords() {
         file: null
       });
       loadRecords();
-      
+
     } catch (error) {
       alert('Failed to upload: ' + error.toString());
     } finally {
@@ -119,7 +115,7 @@ function MedicalRecords() {
 
   const getFilteredRecords = () => {
     if (filter === 'ALL') return records;
-    return records.filter(r => r.type === filter);
+    return records.filter(r => (r.recordType || r.type) === filter);
   };
 
   const getRecordIcon = (type) => {
@@ -131,6 +127,57 @@ function MedicalRecords() {
       OTHER: '📄'
     };
     return icons[type] || '📄';
+  };
+
+  const handleDeleteRecord = async (recordId) => {
+    if (!window.confirm('Are you sure you want to delete this medical record?')) {
+      return;
+    }
+
+    try {
+      await medicalRecordService.deleteRecord(recordId);
+      alert('✓ Record deleted successfully!');
+      loadRecords();
+    } catch (error) {
+      alert('Failed to delete record: ' + error.toString());
+    }
+  };
+
+  const handleViewRecord = async (recordId) => {
+    try {
+      setLoading(true);
+      const response = await medicalRecordService.downloadRecord(recordId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('Error viewing record:', error);
+      alert('Failed to view record');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownloadRecord = async (recordId) => {
+    try {
+      setLoading(true);
+      const response = await medicalRecordService.downloadRecord(recordId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `medical_record_${recordId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('Error downloading record:', error);
+      alert('Failed to download record');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogout = () => {
@@ -248,19 +295,19 @@ function MedicalRecords() {
               className={`filter-btn ${filter === 'LAB_REPORT' ? 'active' : ''}`}
               onClick={() => setFilter('LAB_REPORT')}
             >
-              Lab Reports ({records.filter(r => r.type === 'LAB_REPORT').length})
+              Lab Reports ({records.filter(r => (r.recordType || r.type) === 'LAB_REPORT').length})
             </button>
             <button
               className={`filter-btn ${filter === 'PRESCRIPTION' ? 'active' : ''}`}
               onClick={() => setFilter('PRESCRIPTION')}
             >
-              Prescriptions ({records.filter(r => r.type === 'PRESCRIPTION').length})
+              Prescriptions ({records.filter(r => (r.recordType || r.type) === 'PRESCRIPTION').length})
             </button>
             <button
               className={`filter-btn ${filter === 'SCAN' ? 'active' : ''}`}
               onClick={() => setFilter('SCAN')}
             >
-              Scans ({records.filter(r => r.type === 'SCAN').length})
+              Scans ({records.filter(r => (r.recordType || r.type) === 'SCAN').length})
             </button>
           </div>
 
@@ -277,27 +324,27 @@ function MedicalRecords() {
           {!loading && getFilteredRecords().length > 0 && (
             <div className="records-grid">
               {getFilteredRecords().map(record => (
-                <div key={record.id} className="record-card">
+                <div key={record.recordId || record.id} className="record-card">
                   <div className="record-icon">
-                    {getRecordIcon(record.type)}
+                    {getRecordIcon(record.recordType || record.type)}
                   </div>
                   <div className="record-content">
                     <h4>{record.title}</h4>
-                    <p className="record-type">{record.type.replace('_', ' ')}</p>
+                    <p className="record-type">{(record.recordType || record.type).replace('_', ' ')}</p>
                     <p className="record-description">{record.description}</p>
                     <div className="record-meta">
-<span>📅 {record.date}</span>
-<span>👨‍⚕️ {record.doctor}</span>
+<span>📅 {record.createdAt || record.date}</span>
+<span>📏 {(record.fileSize / 1024 / 1024).toFixed(2)} MB</span>
 </div>
 </div>
 <div className="record-actions">
-<button className="view-btn" title="View">
+<button className="view-btn" title="View" onClick={() => handleViewRecord(record.recordId || record.id)}>
 👁️ View
 </button>
-<button className="download-btn" title="Download">
+<button className="download-btn" title="Download" onClick={() => handleDownloadRecord(record.recordId || record.id)}>
 ⬇️ Download
 </button>
-<button className="delete-btn" title="Delete">
+<button className="delete-btn" title="Delete" onClick={() => handleDeleteRecord(record.recordId || record.id)}>
 🗑️ Delete
 </button>
 </div>

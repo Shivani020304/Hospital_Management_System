@@ -60,10 +60,22 @@ public class AppointmentService {
     public List<AppointmentResponse> getPatientAppointments(Long userId) {
         Patient patient = patientRepository.findByUser_UserId(userId)
             .orElseThrow(() -> new RuntimeException("Patient not found"));
-        
+
         List<Appointment> appointments = appointmentRepository
             .findByPatient_PatientId(patient.getPatientId());
-        
+
+        return appointments.stream()
+            .map(this::convertToResponse)
+            .collect(Collectors.toList());
+    }
+
+    public List<AppointmentResponse> getPatientCompletedAppointments(Long userId) {
+        Patient patient = patientRepository.findByUser_UserId(userId)
+            .orElseThrow(() -> new RuntimeException("Patient not found"));
+
+        List<Appointment> appointments = appointmentRepository
+            .findByPatient_PatientIdAndStatus(patient.getPatientId(), AppointmentStatus.COMPLETED);
+
         return appointments.stream()
             .map(this::convertToResponse)
             .collect(Collectors.toList());

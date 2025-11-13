@@ -116,7 +116,7 @@ function DoctorDashboard() {
               <li onClick={() => navigate('/doctor/appointments')}>
                 <span>📅 All Appointments</span>
               </li>
-              <li onClick={() => navigate('/doctor/patient')}>
+              <li onClick={() => navigate('/doctor/patients')}>
                  <span>👥 Patients</span>
               </li>
               <li onClick={() => navigate('/doctor/prescriptions')}>

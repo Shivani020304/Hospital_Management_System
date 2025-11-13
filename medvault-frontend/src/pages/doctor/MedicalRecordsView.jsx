@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
 import permissionService from '../../services/permissionService';
+import medicalRecordService from '../../services/medicalRecordService';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { DOCTOR_MENU } from '../../utils/constants';
@@ -14,6 +15,9 @@ function MedicalRecordsView() {
   const [permissions, setPermissions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('ALL');
+  const [selectedRecord, setSelectedRecord] = useState(null);
+  const [viewingRecord, setViewingRecord] = useState(false);
+  const [showRecordModal, setShowRecordModal] = useState(false);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) {
@@ -50,6 +54,42 @@ function MedicalRecordsView() {
       VIEW: '#27ae60'
     };
     return colors[level] || '#999';
+  };
+
+  const handleViewRecord = async (permission) => {
+    try {
+      setViewingRecord(true);
+      // Find the record directly by title and patient ID
+      const record = await medicalRecordService.findRecordForDoctor(permission.documentName, permission.patientId);
+      setSelectedRecord(record);
+      setShowRecordModal(true);
+    } catch (error) {
+      console.error('Error viewing record:', error);
+      alert('Failed to view record: ' + error.message);
+    } finally {
+      setViewingRecord(false);
+    }
+  };
+
+  const handleDownloadRecord = async (permission) => {
+    try {
+      // Find the record directly by title and patient ID to get the record ID
+      const record = await medicalRecordService.findRecordForDoctor(permission.documentName, permission.patientId);
+      const blob = await medicalRecordService.downloadRecordForDoctor(record.recordId);
+
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = permission.documentName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error downloading record:', error);
+      alert('Failed to download record: ' + error.message);
+    }
   };
 
   const handleLogout = () => {
@@ -163,11 +203,18 @@ function MedicalRecordsView() {
                   </div>
 
                   <div className="record-actions">
-                    <button className="view-btn">
+                    <button
+                      className="view-btn"
+                      onClick={() => handleViewRecord(permission)}
+                      disabled={viewingRecord}
+                    >
                       👁️ View Document
                     </button>
                     {(permission.accessLevel === 'EDIT' || permission.accessLevel === 'FULL') && (
-                      <button className="download-btn">
+                      <button
+                        className="download-btn"
+                        onClick={() => handleDownloadRecord(permission)}
+                      >
                         ⬇️ Download
                       </button>
                     )}
@@ -189,6 +236,41 @@ function MedicalRecordsView() {
               </ul>
             </div>
           </div>
+
+          {/* Record Modal */}
+          {showRecordModal && selectedRecord && (
+            <div className="modal-overlay" onClick={() => setShowRecordModal(false)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-header">
+                  <h3>{selectedRecord.title}</h3>
+                  <button
+                    className="modal-close"
+                    onClick={() => setShowRecordModal(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="modal-body">
+                  <div className="record-details">
+                    <p><strong>Description:</strong> {selectedRecord.description}</p>
+                    <p><strong>Type:</strong> {selectedRecord.recordType}</p>
+                    <p><strong>Uploaded:</strong> {selectedRecord.uploadedAt}</p>
+                  </div>
+                  {selectedRecord.fileUrl && (
+                    <div className="record-preview">
+                      <iframe
+                        src={selectedRecord.fileUrl}
+                        title={selectedRecord.title}
+                        width="100%"
+                        height="400px"
+                        style={{ border: '1px solid #ddd', borderRadius: '4px' }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

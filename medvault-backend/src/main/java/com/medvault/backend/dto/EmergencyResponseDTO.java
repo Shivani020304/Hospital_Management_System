@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EmergencyResponseDTO {
-    private Long emergencyId;
+    private Long requestId;
     private Long patientId;
     private String patientName;
     private String urgencyLevel;

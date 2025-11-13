@@ -18,7 +18,8 @@ import CreateSlots from './pages/doctor/CreateSlots';
 import BookingRequests from './pages/doctor/BookingRequests';
 import PatientList from './pages/doctor/PatientList';
 import MedicalRecordsView from './pages/doctor/MedicalRecordsView';
-// import ReviewsRatings from './pages/doctor/ReviewsRatings';
+import ReviewsRatings from './pages/doctor/ReviewsRatings';
+import Landing from './pages/auth/Landing';
 // import EmergencyRequests from './pages/doctor/EmergencyRequests';
 // import DocumentVerification from './pages/doctor/DocumentVerification';
 
@@ -27,11 +28,12 @@ function App() {
     <Router>
       <Routes>
         {/* Default route */}
-        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/" element={<Navigate to="/Home_page" />} />
         
         {/* Auth routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/Home_page" element={<Landing />} />
         
         {/* Patient routes */}
         <Route path="/patient/dashboard" element={<PatientDashboard />} />
@@ -40,10 +42,10 @@ function App() {
         <Route path="/patient/profile" element={<PatientProfile />} />
         <Route path="/patient/Medical-Records" element={<MedicalRecords />} />
         <Route path="/patient/prescriptions" element={<Prescriptions />} />
-        {/* <Route path="/patient/emergency" element={<EmergencyRequest />} /> */}
+        {<Route path="/patient/emergency" element={<EmergencyRequest />} /> }
         <Route path="/patient/Reviews" element={<Reviews />} />
         <Route path="/patient/emergency" element={<EmergencyRequest />} />
-        <Route path="/patient/permissions" element={<DocumentPermissions />} />
+        <Route path="/patient/permissions" element={<DocumentPermissions/>} />
 
 
 
@@ -55,8 +57,8 @@ function App() {
         <Route path="/doctor/requests" element={<BookingRequests/>} />
         <Route path="/doctor/patients" element={<PatientList />} />
         <Route path="/doctor/records" element={<MedicalRecordsView/>} />
-        {/* <Route path="/doctor/reviews" element={<ReviewsRatings />} />
-        <Route path="/doctor/emergency" element={<EmergencyRequests/>} /> 
+        <Route path="/doctor/reviews" element={<ReviewsRatings />} />
+        {/* <Route path="/doctor/emergency" element={<EmergencyRequests/>} />
         <Route path="/doctor/verify" element={<DocumentVerification />} />  */}
 
 

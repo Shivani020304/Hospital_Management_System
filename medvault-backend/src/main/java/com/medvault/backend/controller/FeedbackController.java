@@ -1,6 +1,7 @@
 package com.medvault.backend.controller;
 
 import com.medvault.backend.dto.FeedbackDTO;
+import com.medvault.backend.dto.DoctorReviewDTO;
 import com.medvault.backend.entity.Feedback;
 import com.medvault.backend.service.FeedbackService;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,12 @@ public class FeedbackController {
     public ResponseEntity<List<Feedback>> getDoctorFeedback(@PathVariable Long doctorId) {
         List<Feedback> feedbackList = feedbackService.getDoctorFeedback(doctorId);
         return ResponseEntity.ok(feedbackList);
+    }
+
+    @GetMapping("/doctor/{doctorId}/reviews")
+    public ResponseEntity<List<DoctorReviewDTO>> getDoctorReviewsWithPatientNames(@PathVariable Long doctorId) {
+        List<DoctorReviewDTO> reviews = feedbackService.getDoctorReviewsWithPatientNames(doctorId);
+        return ResponseEntity.ok(reviews);
     }
     
     @GetMapping("/doctor/{doctorId}/average")

@@ -61,8 +61,22 @@ public class EmergencyController {
             @RequestHeader("User-Id") Long userId,
             @RequestBody EmergencyResponseRequest response) {
         try {
-            EmergencyResponseDTO result = 
+            EmergencyResponseDTO result =
                 emergencyService.respondToEmergency(id, userId, response);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(new ErrorResponse(e.getMessage()));
+        }
+    }
+
+    @PutMapping("/cancel/{id}")
+    public ResponseEntity<?> cancelEmergencyRequest(
+            @PathVariable Long id,
+            @RequestHeader("User-Id") Long userId) {
+        try {
+            EmergencyResponseDTO result =
+                emergencyService.cancelEmergencyRequest(id, userId);
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.badRequest()

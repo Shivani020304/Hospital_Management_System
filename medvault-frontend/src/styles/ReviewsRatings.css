@@ -1,0 +1,295 @@
+/* Reviews & Ratings Page Styles */
+
+/* Stats Cards */
+.grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 > div {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 > div:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 > div > div:first-child {
+  font-size: 48px;
+  opacity: 0.8;
+}
+
+.grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 > div > div:last-child p:first-child {
+  margin: 0 0 8px 0;
+  color: #718096;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 > div > div:last-child p:last-child {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+/* Rating Distribution */
+.bg-white.rounded-lg.shadow-md.p-6.mb-8 {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 32px;
+}
+
+.bg-white.rounded-lg.shadow-md.p-6.mb-8 h3 {
+  margin: 0 0 20px 0;
+  color: #2d3748;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.space-y-3 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.space-y-3 > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.space-y-3 > div > span:first-child {
+  width: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.space-y-3 > div > div:first-of-type {
+  flex: 1;
+  margin: 0 16px;
+}
+
+.w-full.bg-gray-200.rounded-full.h-2 {
+  width: 100%;
+  background: #e2e8f0;
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.bg-yellow-400.h-2.rounded-full {
+  background: #fbbf24;
+  height: 8px;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.space-y-3 > div > span:last-child {
+  width: 40px;
+  font-size: 14px;
+  color: #718096;
+  text-align: right;
+}
+
+/* Reviews List */
+.bg-white.rounded-lg.shadow-md.p-6 {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.bg-white.rounded-lg.shadow-md.p-6 h3 {
+  margin: 0 0 20px 0;
+  color: #2d3748;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Review Cards */
+.space-y-4 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.space-y-4 > div {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.space-y-4 > div:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.flex.justify-between.items-start.mb-3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.flex.justify-between.items-start.mb-3 > div > h4 {
+  margin: 0 0 4px 0;
+  color: #2d3748;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.flex.justify-between.items-start.mb-3 > div > p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+/* Stars */
+.flex.gap-1 {
+  display: flex;
+  gap: 4px;
+}
+
+.text-lg {
+  font-size: 18px;
+}
+
+/* Review Date */
+.text-gray-600.text-sm.mb-3 {
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Review Comments */
+.text-gray-700 {
+  color: #4a5568;
+  line-height: 1.6;
+}
+
+.text-gray-700 p {
+  margin: 0;
+}
+
+/* Action Buttons */
+.flex.gap-2.mt-4 {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.bg-blue-600.text-white.px-3.py-1.rounded.text-sm.hover\\:bg-blue-700.transition-colors {
+  background: #2563eb;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.bg-blue-600.text-white.px-3.py-1.rounded.text-sm.hover\\:bg-blue-700.transition-colors:hover {
+  background: #1d4ed8;
+}
+
+/* Empty State */
+.text-center.py-12 {
+  text-align: center;
+  padding: 48px 20px;
+}
+
+.text-6xl.mb-4 {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.text-center.py-12 h3 {
+  margin: 0 0 8px 0;
+  color: #2d3748;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.text-center.py-12 p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+/* Page Title */
+.mb-8 {
+  margin-bottom: 32px;
+}
+
+.mb-8 h2 {
+  margin: 0 0 8px 0;
+  color: #2d3748;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.mb-8 p {
+  margin: 0;
+  color: #718096;
+  font-size: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .grid.grid-cols-1.md\\:grid-cols-3.gap-6.mb-8 {
+    grid-template-columns: 1fr;
+  }
+
+  .space-y-3 > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .space-y-3 > div > div:first-of-type {
+    margin: 0;
+    width: 100%;
+  }
+
+  .space-y-3 > div > span:last-child {
+    width: auto;
+    text-align: left;
+  }
+
+  .flex.justify-between.items-start.mb-3 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .flex.gap-2.mt-4 {
+    flex-direction: column;
+  }
+
+  .bg-blue-600.text-white.px-3.py-1.rounded.text-sm.hover\\:bg-blue-700.transition-colors {
+    width: 100%;
+  }
+}

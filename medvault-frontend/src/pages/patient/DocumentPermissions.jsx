@@ -22,7 +22,8 @@ function DocumentPermissions() {
     doctorId: '',
     documentName: '',
     accessLevel: 'VIEW',
-    expiryDate: ''
+    expiryDate: '',
+    file: null
   });
 
   useEffect(() => {
@@ -43,7 +44,7 @@ function DocumentPermissions() {
         permissionService.getPatientPermissions(),
         appointmentService.getAllDoctors()
       ]);
-      
+
       setPermissions(permissionsData);
       setDoctors(doctorsData);
     } catch (error) {
@@ -55,11 +56,18 @@ function DocumentPermissions() {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setGrantData({
-      ...grantData,
-      [name]: value
-    });
+    const { name, value, files } = e.target;
+    if (name === 'file') {
+      setGrantData({
+        ...grantData,
+        file: files[0]
+      });
+    } else {
+      setGrantData({
+        ...grantData,
+        [name]: value
+      });
+    }
     if (error) setError('');
   };
 
@@ -67,7 +75,7 @@ function DocumentPermissions() {
     e.preventDefault();
     setError('');
     setSuccess('');
-    
+
     if (!grantData.doctorId) {
       setError('Please select a doctor');
       return;
@@ -86,22 +94,27 @@ function DocumentPermissions() {
     const expiryDate = new Date(grantData.expiryDate);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    
+
     if (expiryDate <= today) {
       setError('Expiry date must be in the future');
       return;
     }
 
     try {
-      await permissionService.grantPermission(grantData);
-      
+      if (grantData.file) {
+        await permissionService.uploadDocument(grantData);
+      } else {
+        await permissionService.grantPermission(grantData);
+      }
+
       setSuccess('✓ Access granted successfully!');
       setShowGrantForm(false);
       setGrantData({
         doctorId: '',
         documentName: '',
         accessLevel: 'VIEW',
-        expiryDate: ''
+        expiryDate: '',
+        file: null
       });
       loadData();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -124,23 +137,7 @@ function DocumentPermissions() {
     }
   };
 
-  const getAccessLevelColor = (level) => {
-    const colors = {
-      FULL: '#e74c3c',
-      EDIT: '#f39c12',
-      VIEW: '#27ae60'
-    };
-    return colors[level] || '#999';
-  };
 
-  const getStatusColor = (status) => {
-    const colors = {
-      ACTIVE: '#27ae60',
-      EXPIRED: '#95a5a6',
-      REVOKED: '#e74c3c'
-    };
-    return colors[status] || '#999';
-  };
 
   const handleLogout = () => {
     authService.logout();
@@ -150,26 +147,31 @@ function DocumentPermissions() {
   if (!user) return <LoadingSpinner />;
 
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header">
-        <div className="header-content">
-          <h1>🏥 MedVault</h1>
-          <div className="header-right">
-            <span className="user-name">👤 {user.firstName} {user.lastName}</span>
-            <button onClick={handleLogout} className="logout-btn">
-              Logout
-            </button>
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <h1 className="text-2xl font-bold text-gray-900">🏥 MedVault</h1>
+            <div className="flex items-center space-x-4">
+              <span className="text-gray-700">👤 {user.firstName} {user.lastName}</span>
+              <button
+                onClick={handleLogout}
+                className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="dashboard-content">
+      <div className="flex">
         <Sidebar menuItems={PATIENT_MENU} />
 
-        <main className="dashboard-main">
-          <div className="page-title">
-            <h2>🔐 Document Access Permissions</h2>
-            <p>Control who can access your medical records</p>
+        <main className="flex-1 p-6">
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">🔐 Document Access Permissions</h2>
+            <p className="text-gray-600">Control who can access your medical records</p>
           </div>
 
           {error && (
@@ -185,7 +187,7 @@ function DocumentPermissions() {
           )}
 
           <div className="permissions-actions">
-            <button 
+            <button
               className="grant-access-btn"
               onClick={() => setShowGrantForm(!showGrantForm)}
             >
@@ -196,14 +198,14 @@ function DocumentPermissions() {
           {showGrantForm && (
             <div className="grant-form-card">
               <h3>Grant Document Access</h3>
-              <form onSubmit={handleGrantAccess}>
-                <div className="form-group">
-                  <label>Select Doctor *</label>
+              <form onSubmit={handleGrantAccess} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Select Doctor *</label>
                   <select
                     name="doctorId"
                     value={grantData.doctorId}
                     onChange={handleChange}
-                    className="form-input"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                   >
                     <option value="">Choose a doctor...</option>
@@ -215,14 +217,14 @@ function DocumentPermissions() {
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label>Document Name *</label>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Document Name *</label>
                   <input
                     type="text"
                     name="documentName"
                     value={grantData.documentName}
                     onChange={handleChange}
-                    className="form-input"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="e.g., Blood Test Report, X-Ray Results"
                     required
                   />
@@ -231,13 +233,13 @@ function DocumentPermissions() {
                   </p>
                 </div>
 
-                <div className="form-group">
-                  <label>Access Level *</label>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Access Level *</label>
                   <select
                     name="accessLevel"
                     value={grantData.accessLevel}
                     onChange={handleChange}
-                    className="form-input"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                   >
                     <option value="VIEW">View Only - Doctor can view records</option>
@@ -246,14 +248,28 @@ function DocumentPermissions() {
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label>Access Expiry Date *</label>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Upload Document (Optional)</label>
+                  <input
+                    type="file"
+                    name="file"
+                    onChange={handleChange}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                  />
+                  <p className="helper-text">
+                    Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 10MB)
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Access Expiry Date *</label>
                   <input
                     type="date"
                     name="expiryDate"
                     value={grantData.expiryDate}
                     onChange={handleChange}
-                    className="form-input"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     min={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
                     required
                   />
@@ -262,7 +278,10 @@ function DocumentPermissions() {
                   </p>
                 </div>
 
-                <button type="submit" className="submit-btn">
+                <button
+                  type="submit"
+                  className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                >
                   ✓ Grant Access
                 </button>
               </form>
@@ -295,16 +314,10 @@ function DocumentPermissions() {
                         </div>
                       </div>
                       <div className="permission-badges">
-                        <span 
-                          className="access-badge"
-                          style={{ backgroundColor: getAccessLevelColor(permission.accessLevel) }}
-                        >
+                        <span className={`access-badge ${permission.accessLevel.toLowerCase()}`}>
                           {permission.accessLevel}
                         </span>
-                        <span 
-                          className="status-badge"
-                          style={{ backgroundColor: getStatusColor(permission.status) }}
-                        >
+                        <span className={`status-badge ${permission.status.toLowerCase()}`}>
                           {permission.status}
                         </span>
                       </div>
@@ -337,7 +350,7 @@ function DocumentPermissions() {
 
                     {permission.status === 'ACTIVE' && (
                       <div className="permission-actions">
-                        <button 
+                        <button
                           className="action-btn revoke-btn"
                           onClick={() => handleRevokeAccess(permission.permissionId)}
                         >

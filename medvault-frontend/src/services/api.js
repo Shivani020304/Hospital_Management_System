@@ -15,16 +15,16 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
-    
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    
-    if (userId) {
-      config.headers['User-Id'] = userId;
+
+    if (userId && userId !== 'null' && userId !== 'undefined') {
+      config.headers['User-Id'] = parseInt(userId, 10);
     }
-    
-    console.log('API Request:', config.method.toUpperCase(), config.url);
+
+    console.log('API Request:', config.method.toUpperCase(), config.url, 'User-Id:', config.headers['User-Id']);
     return config;
   },
   (error) => {

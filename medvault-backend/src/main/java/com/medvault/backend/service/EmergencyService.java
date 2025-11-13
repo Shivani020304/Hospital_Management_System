@@ -71,25 +71,49 @@ public class EmergencyService {
     public EmergencyResponseDTO respondToEmergency(Long emergencyId, Long userId, EmergencyResponseRequest response) {
         EmergencyRequest emergency = emergencyRepository.findById(emergencyId)
             .orElseThrow(() -> new RuntimeException("Emergency request not found"));
-        
+
         Doctor doctor = doctorRepository.findByUser_UserId(userId)
             .orElseThrow(() -> new RuntimeException("Doctor not found"));
-        
+
         emergency.setRespondedBy(doctor);
         emergency.setResponseMessage(response.getResponseMessage());
         emergency.setStatus(EmergencyRequest.RequestStatus.RESPONDED);
         emergency.setRespondedAt(LocalDateTime.now());
-        
+
         emergency = emergencyRepository.save(emergency);
-        
+
+        return convertToResponse(emergency);
+    }
+
+    @Transactional
+    public EmergencyResponseDTO cancelEmergencyRequest(Long emergencyId, Long userId) {
+        EmergencyRequest emergency = emergencyRepository.findById(emergencyId)
+            .orElseThrow(() -> new RuntimeException("Emergency request not found"));
+
+        // Verify that the user is the patient who made the request
+        if (!emergency.getPatient().getUser().getUserId().equals(userId)) {
+            throw new RuntimeException("You can only cancel your own emergency requests");
+        }
+
+        // Only allow cancellation of pending or accepted requests
+        if (emergency.getStatus() != EmergencyRequest.RequestStatus.PENDING &&
+            emergency.getStatus() != EmergencyRequest.RequestStatus.ACCEPTED) {
+            throw new RuntimeException("Cannot cancel a request that is already responded to or completed");
+        }
+
+        emergency.setStatus(EmergencyRequest.RequestStatus.CANCELLED);
+        emergency.setRespondedAt(LocalDateTime.now());
+
+        emergency = emergencyRepository.save(emergency);
+
         return convertToResponse(emergency);
     }
     
     private EmergencyResponseDTO convertToResponse(EmergencyRequest request) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        
+
         EmergencyResponseDTO dto = new EmergencyResponseDTO();
-        dto.setEmergencyId(request.getEmergencyId());
+        dto.setRequestId(request.getEmergencyId());
         dto.setPatientId(request.getPatient().getPatientId());
         dto.setPatientName(request.getPatient().getFirstName() + " " + request.getPatient().getLastName());
         dto.setUrgencyLevel(request.getUrgencyLevel().toString());
@@ -99,18 +123,18 @@ public class EmergencyService {
         dto.setAdditionalInfo(request.getAdditionalInfo());
         dto.setStatus(request.getStatus().toString());
         dto.setCreatedAt(request.getCreatedAt().format(formatter));
-        
+
         if (request.getRespondedBy() != null) {
-            dto.setRespondedByName("Dr. " + request.getRespondedBy().getFirstName() + 
+            dto.setRespondedByName("Dr. " + request.getRespondedBy().getFirstName() +
                                  " " + request.getRespondedBy().getLastName());
         }
-        
+
         dto.setResponseMessage(request.getResponseMessage());
-        
+
         if (request.getRespondedAt() != null) {
             dto.setRespondedAt(request.getRespondedAt().format(formatter));
         }
-        
+
         return dto;
     }
 }

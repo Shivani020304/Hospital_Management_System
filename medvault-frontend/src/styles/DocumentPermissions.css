@@ -57,6 +57,79 @@
   border-bottom: 2px solid #e2e8f0;
 }
 
+.grant-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.grant-form-card .space-y-4 {
+  display: flex;
+  flex-direction: column;
+  gap: 20px !important;
+}
+
+.grant-form-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grant-form-card label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.grant-form-card input,
+.grant-form-card select {
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #374151;
+  background: white;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.grant-form-card input:focus,
+.grant-form-card select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  transform: translateY(-1px);
+}
+
+.grant-form-card select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+.grant-form-card button[type="submit"] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 8px;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.grant-form-card button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
 .helper-text {
   font-size: 13px;
   color: #a0aec0;
@@ -380,26 +453,26 @@
   .permissions-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .grant-form-card {
     padding: 24px;
   }
-  
+
   .permission-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
   }
-  
+
   .permission-badges {
     flex-direction: row;
     align-items: center;
   }
-  
+
   .detail-row {
     flex-wrap: wrap;
   }
-  
+
   .detail-label {
     min-width: auto;
   }

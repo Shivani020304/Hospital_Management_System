@@ -1,90 +1,80 @@
 import api from './api';
-import authService from './authService';
 
 const permissionService = {
-  
-  /**
-   * Grant document permission to doctor
-   */
-  grantPermission: async (permissionData) => {
-    try {
-      const userId = authService.getUserId();
-      const response = await api.post('/permissions/grant', permissionData, {
-        headers: {
-          'User-Id': userId
-        }
-      });
-      return response.data;
-    } catch (error) {
-      throw error.response?.data?.message || 'Failed to grant permission';
-    }
-  },
-
-  /**
-   * Get patient's permissions
-   */
+  // Get all permissions for the current patient
   getPatientPermissions: async () => {
     try {
-      const userId = authService.getUserId();
-      const response = await api.get('/permissions/patient', {
-        headers: {
-          'User-Id': userId
-        }
-      });
+      const response = await api.get('/permissions/patient');
       return response.data;
     } catch (error) {
-      throw error.response?.data?.message || 'Failed to fetch permissions';
+      console.error('Error fetching patient permissions:', error);
+      throw error;
     }
   },
 
-  /**
-   * Get doctor's permissions (documents they can access)
-   */
-  getDoctorPermissions: async () => {
+  // Grant permission to a doctor
+  grantPermission: async (permissionData) => {
     try {
-      const userId = authService.getUserId();
-      const response = await api.get('/permissions/doctor', {
-        headers: {
-          'User-Id': userId
-        }
-      });
+      const response = await api.post('/permissions/grant', permissionData);
       return response.data;
     } catch (error) {
-      throw error.response?.data?.message || 'Failed to fetch permissions';
+      console.error('Error granting permission:', error);
+      throw error;
     }
   },
 
-  /**
-   * Revoke permission
-   */
+  // Revoke permission
   revokePermission: async (permissionId) => {
     try {
-      const userId = authService.getUserId();
-      const response = await api.put(`/permissions/${permissionId}/revoke`, {}, {
-        headers: {
-          'User-Id': userId
-        }
-      });
+      const response = await api.put(`/permissions/${permissionId}/revoke`);
       return response.data;
     } catch (error) {
-      throw error.response?.data?.message || 'Failed to revoke permission';
+      console.error('Error revoking permission:', error);
+      throw error;
     }
   },
 
-  /**
-   * Update permission
-   */
+  // Get permissions for a specific doctor
+  getDoctorPermissions: async () => {
+    try {
+      const response = await api.get('/permissions/doctor');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching doctor permissions:', error);
+      throw error;
+    }
+  },
+
+  // Update permission level
   updatePermission: async (permissionId, updateData) => {
     try {
-      const userId = authService.getUserId();
-      const response = await api.put(`/permissions/${permissionId}/update`, updateData, {
+      const response = await api.put(`/permissions/${permissionId}/update`, updateData);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating permission:', error);
+      throw error;
+    }
+  },
+
+  // Upload document for permission
+  uploadDocument: async (permissionData) => {
+    try {
+      const formData = new FormData();
+      formData.append('doctorId', permissionData.doctorId);
+      formData.append('documentName', permissionData.documentName);
+      formData.append('accessLevel', permissionData.accessLevel);
+      formData.append('expiryDate', permissionData.expiryDate);
+      formData.append('file', permissionData.file);
+
+      const response = await api.post('/permissions/upload', formData, {
         headers: {
-          'User-Id': userId
-        }
+          'Content-Type': 'multipart/form-data',
+        },
       });
       return response.data;
     } catch (error) {
-      throw error.response?.data?.message || 'Failed to update permission';
+      console.error('Error uploading document:', error);
+      throw error;
     }
   }
 };

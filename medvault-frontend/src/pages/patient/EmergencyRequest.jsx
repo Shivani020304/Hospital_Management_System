@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
-import emergencyService from '../../services/EmergencyService';
+import emergencyService from '../../services/emergencyService';
 import Sidebar from '../../components/Sidebar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { PATIENT_MENU } from '../../utils/constants';
@@ -12,7 +12,7 @@ function EmergencyRequest() {
   const [user, setUser] = useState(null);
   const [emergencyRequests, setEmergencyRequests] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [showRequestForm, setShowRequestForm] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -20,8 +20,7 @@ function EmergencyRequest() {
     urgencyLevel: 'HIGH',
     symptoms: '',
     location: '',
-    contactNumber: '',
-    additionalInfo: ''
+    contactNumber: ''
   });
 
   useEffect(() => {
@@ -32,20 +31,16 @@ function EmergencyRequest() {
 
     const userData = authService.getCurrentUser();
     setUser(userData);
-    setRequestData(prev => ({
-      ...prev,
-      contactNumber: userData.phone || ''
-    }));
-    loadRequests();
+    loadData();
   }, [navigate]);
 
-  const loadRequests = async () => {
+  const loadData = async () => {
     try {
       setLoading(true);
-      const data = await emergencyService.getPatientEmergencyRequests();
-      setEmergencyRequests(data);
+      const requests = await emergencyService.getPatientEmergencyRequests();
+      setEmergencyRequests(requests);
     } catch (error) {
-      console.error('Error loading requests:', error);
+      console.error('Error loading emergency requests:', error);
       setError('Failed to load emergency requests');
     } finally {
       setLoading(false);
@@ -61,68 +56,58 @@ function EmergencyRequest() {
     if (error) setError('');
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmitRequest = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
 
     if (!requestData.symptoms.trim()) {
-      setError('Please describe your emergency');
+      setError('Please provide a description of the emergency');
       return;
     }
 
     if (!requestData.location.trim()) {
-      setError('Please provide your location');
+      setError('Please provide your current location');
       return;
     }
 
     if (!requestData.contactNumber.trim()) {
-      setError('Please provide contact number');
+      setError('Please provide a contact number');
       return;
     }
 
     try {
-      setSubmitting(true);
-      
       await emergencyService.createEmergencyRequest(requestData);
 
-      setSuccess('🚨 Emergency request sent successfully! Medical team will respond shortly.');
-      
+      setSuccess('✓ Emergency request submitted successfully! Help is on the way.');
+      setShowRequestForm(false);
       setRequestData({
         urgencyLevel: 'HIGH',
         symptoms: '',
         location: '',
-        contactNumber: user.phone || '',
-        additionalInfo: ''
+        contactNumber: ''
       });
-      
-      loadRequests();
+      loadData();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      
-    } catch (error) {
-      setError('Failed to submit request: ' + error.toString());
-    } finally {
-      setSubmitting(false);
+    } catch (err) {
+      setError('Failed to submit emergency request: ' + err.toString());
     }
   };
 
-  const getUrgencyColor = (level) => {
-    const colors = {
-      CRITICAL: '#c0392b',
-      HIGH: '#e74c3c',
-      MEDIUM: '#f39c12',
-      LOW: '#27ae60'
-    };
-    return colors[level] || '#999';
-  };
 
-  const getStatusColor = (status) => {
-    const colors = {
-      PENDING: '#f39c12',
-      RESPONDED: '#3498db',
-      RESOLVED: '#27ae60'
-    };
-    return colors[status] || '#999';
+
+  const handleCancelRequest = async (requestId) => {
+    if (!window.confirm('Are you sure you want to cancel this emergency request?')) {
+      return;
+    }
+
+    try {
+      await emergencyService.cancelEmergencyRequest(requestId);
+      setSuccess('✓ Emergency request cancelled successfully!');
+      loadData();
+    } catch (err) {
+      setError('Failed to cancel request: ' + err.toString());
+    }
   };
 
   const handleLogout = () => {
@@ -133,206 +118,236 @@ function EmergencyRequest() {
   if (!user) return <LoadingSpinner />;
 
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header emergency-header">
-        <div className="header-content">
-          <h1>🏥 MedVault - Emergency</h1>
-          <div className="header-right">
-            <span className="user-name">👤 {user.firstName} {user.lastName}</span>
-            <button onClick={handleLogout} className="logout-btn">
-              Logout
-            </button>
+    <div className="emergency-container">
+      <header className="emergency-header">
+        <div className="emergency-header-content">
+          <div className="flex">
+            <h1 className="emergency-title">🏥 MedVault</h1>
+            <div className="emergency-user-info">
+              <span className="emergency-user-name">👤 {user.firstName} {user.lastName}</span>
+              <button
+                onClick={handleLogout}
+                className="emergency-logout-btn"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="dashboard-content">
+      <div className="emergency-main">
         <Sidebar menuItems={PATIENT_MENU} />
 
-        <main className="dashboard-main">
-          <div className="emergency-alert">
-            <h2>🚨 Emergency Medical Assistance</h2>
-            <p>For life-threatening emergencies, call <strong>108</strong> or go to nearest hospital immediately</p>
+        <main className="emergency-content">
+          <div className="emergency-page-title">
+            <h2>🚨 Emergency Request</h2>
+            <p>Request immediate medical assistance</p>
           </div>
 
           {error && (
-            <div className="alert alert-error">
+            <div className="emergency-alert emergency-alert-error">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="alert alert-success">
+            <div className="emergency-alert emergency-alert-success">
               {success}
             </div>
           )}
 
-          <div className="emergency-layout">
-            <div className="request-form-section">
-              <div className="form-card emergency-form">
-                <h3>Request Emergency Assistance</h3>
-                <p className="form-description">
-                  Fill this form if you need urgent medical consultation
-                </p>
+          <div className="mb-6">
+            <button
+              className="emergency-request-btn"
+              onClick={() => setShowRequestForm(!showRequestForm)}
+            >
+              {showRequestForm ? '✗ Cancel' : '🚨 Request Emergency Help'}
+            </button>
+          </div>
 
-                <form onSubmit={handleSubmit}>
-                  <div className="form-group">
-                    <label>Urgency Level *</label>
-                    <select
-                      name="urgencyLevel"
-                      value={requestData.urgencyLevel}
-                      onChange={handleChange}
-                      className="form-input"
-                      style={{ borderLeftColor: getUrgencyColor(requestData.urgencyLevel), borderLeftWidth: '5px' }}
-                      required
-                    >
-                      <option value="CRITICAL">🔴 Critical - Life Threatening</option>
-                      <option value="HIGH">🟠 High - Urgent</option>
-                      <option value="MEDIUM">🟡 Medium - Important</option>
-                      <option value="LOW">🟢 Low - Non-Urgent</option>
-                    </select>
-                    <p className="helper-text">
-                      Select the urgency level to help doctors prioritize
-                    </p>
-                  </div>
-
-                  <div className="form-group">
-                    <label>Symptoms / Emergency Description *</label>
-                    <textarea
-                      name="symptoms"
-                      value={requestData.symptoms}
-                      onChange={handleChange}
-                      className="form-input form-textarea"
-                      placeholder="Describe your symptoms or emergency situation in detail..."
-                      rows="5"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Current Location *</label>
-                    <input
-                      type="text"
-                      name="location"
-                      value={requestData.location}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="Enter your current address"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Contact Number *</label>
-                    <input
-                      type="tel"
-                      name="contactNumber"
-                      value={requestData.contactNumber}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="Emergency contact number"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Additional Information</label>
-                    <textarea
-                      name="additionalInfo"
-                      value={requestData.additionalInfo}
-                      onChange={handleChange}
-                      className="form-input form-textarea"
-                      placeholder="Any allergies, current medications, medical history..."
-                      rows="3"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="submit-btn emergency-submit-btn"
-                    disabled={submitting}
+          {showRequestForm && (
+            <div className="emergency-form-container">
+              <h3 className="emergency-form-title">🚨 Emergency Request Form</h3>
+              <form onSubmit={handleSubmitRequest} className="emergency-form">
+                <div className="emergency-form-group">
+                  <label className="emergency-form-label">Urgency Level *</label>
+                  <select
+                    name="urgencyLevel"
+                    value={requestData.urgencyLevel}
+                    onChange={handleChange}
+                    className="emergency-form-select"
+                    required
                   >
-                    {submitting ? '⏳ Sending Request...' : '🚨 Send Emergency Request'}
-                  </button>
-                </form>
-              </div>
-            </div>
-
-            <div className="requests-sidebar">
-              <div className="sidebar-card emergency-contacts-card">
-                <h3>🚨 Emergency Contacts</h3>
-                <div className="emergency-contacts">
-                  <div className="contact-item">
-                    <span className="contact-icon">🚑</span>
-                    <div>
-                      <h4>Ambulance</h4>
-                      <p className="contact-number">108</p>
-                    </div>
-                  </div>
-                  <div className="contact-item">
-                    <span className="contact-icon">🚓</span>
-                    <div>
-                      <h4>Police</h4>
-                      <p className="contact-number">100</p>
-                    </div>
-                  </div>
-                  <div className="contact-item">
-                    <span className="contact-icon">🚒</span>
-                    <div>
-                      <h4>Fire</h4>
-                      <p className="contact-number">101</p>
-                    </div>
-                  </div>
+                    <option value="CRITICAL">Critical - Life threatening emergency</option>
+                    <option value="HIGH">High - Urgent medical attention needed</option>
+                    <option value="MEDIUM">Medium - Medical attention needed soon</option>
+                    <option value="LOW">Low - Non-urgent medical concern</option>
+                  </select>
                 </div>
+
+                <div className="emergency-form-group">
+                  <label className="emergency-form-label">Description of Emergency *</label>
+                  <textarea
+                    name="symptoms"
+                    value={requestData.symptoms}
+                    onChange={handleChange}
+                    className="emergency-form-textarea"
+                    placeholder="Describe your medical emergency in detail..."
+                    rows="4"
+                    required
+                  />
+                  <p className="emergency-form-help">
+                    Provide as much detail as possible about your condition and symptoms
+                  </p>
+                </div>
+
+                <div className="emergency-form-group">
+                  <label className="emergency-form-label">Current Location *</label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={requestData.location}
+                    onChange={handleChange}
+                    className="emergency-form-input"
+                    placeholder="e.g., 123 Main St, City, State"
+                    required
+                  />
+                  <p className="emergency-form-help">
+                    Provide your exact location for emergency responders
+                  </p>
+                </div>
+
+                <div className="emergency-form-group">
+                  <label className="emergency-form-label">Contact Number *</label>
+                  <input
+                    type="tel"
+                    name="contactNumber"
+                    value={requestData.contactNumber}
+                    onChange={handleChange}
+                    className="emergency-form-input"
+                    placeholder="e.g., +1 (555) 123-4567"
+                    required
+                  />
+                  <p className="emergency-form-help">
+                    Number where emergency responders can reach you
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  className="emergency-submit-btn"
+                >
+                  🚨 Submit Emergency Request
+                </button>
+              </form>
+            </div>
+          )}
+
+          <div className="emergency-requests-container">
+            <h3 className="emergency-requests-title">Your Emergency Requests ({emergencyRequests.length})</h3>
+
+            {loading && <LoadingSpinner message="Loading emergency requests..." />}
+
+            {!loading && emergencyRequests.length === 0 && (
+              <div className="emergency-empty-state">
+                <div className="emergency-empty-icon">🚨</div>
+                <h3 className="emergency-empty-title">No Emergency Requests</h3>
+                <p className="emergency-empty-text">You haven't made any emergency requests yet</p>
               </div>
+            )}
 
-              <div className="sidebar-card">
-                <h3>📋 Your Emergency Requests</h3>
-                
-                {loading && <LoadingSpinner />}
-
-                {!loading && emergencyRequests.length === 0 && (
-                  <p className="no-requests">No emergency requests yet</p>
-                )}
-
-                {!loading && emergencyRequests.length > 0 && (
-                  <div className="requests-scroll">
-                    {emergencyRequests.map(request => (
-                      <div key={request.emergencyId} className="mini-request-card">
-                        <div className="request-header">
-                          <span 
-                            className="urgency-badge"
-                            style={{ backgroundColor: getUrgencyColor(request.urgencyLevel) }}
-                          >
+            {!loading && emergencyRequests.length > 0 && (
+              <div className="emergency-requests-list">
+                {emergencyRequests.map(request => (
+                  <div key={request.requestId} className="emergency-request-card">
+                    <div className="emergency-request-header">
+                      <div className="emergency-request-content">
+                        <div className="emergency-request-badges">
+                          <span className={`emergency-badge emergency-badge-${request.urgencyLevel.toLowerCase()}`}>
                             {request.urgencyLevel}
                           </span>
-                          <span 
-                            className="status-badge"
-                            style={{ backgroundColor: getStatusColor(request.status) }}
-                          >
+                          <span className={`emergency-badge emergency-badge-${request.status.toLowerCase().replace('_', '-')}`}>
                             {request.status}
                           </span>
                         </div>
-                        <p className="request-symptoms">{request.symptoms}</p>
-                        <p className="request-time">📅 {request.createdAt}</p>
-                        {request.respondedByName && (
-                          <div className="responder-info">
-                            <p className="request-responder">
-                              👨‍⚕️ {request.respondedByName}
-                            </p>
-                            {request.responseMessage && (
-                              <p className="response-message">
-                                💬 {request.responseMessage}
-                              </p>
-                            )}
+                        <p className="emergency-request-description">{request.symptoms}</p>
+                        <div className="emergency-request-details">
+                          <div className="emergency-request-detail">
+                            <span>📍</span>
+                            <span>{request.location}</span>
                           </div>
-                        )}
+                          <div className="emergency-request-detail">
+                            <span>📞</span>
+                            <span>{request.contactNumber}</span>
+                          </div>
+                          <div className="emergency-request-detail">
+                            <span>📅</span>
+                            <span>Requested: {request.createdAt}</span>
+                          </div>
+                          {request.respondedAt && (
+                            <div className="emergency-request-detail">
+                              <span>⏰</span>
+                              <span>Responded: {request.respondedAt}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    ))}
+                    </div>
+
+                    {request.respondedByName && (
+                      <div className="emergency-doctor-info">
+                        <div className="flex">
+                          <span>👨‍⚕️</span>
+                          <span className="font-medium">Assigned Doctor: {request.respondedByName}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {(request.status === 'PENDING' || request.status === 'ACCEPTED') && (
+                      <div className="emergency-request-actions">
+                        <button
+                          className="emergency-cancel-btn"
+                          onClick={() => handleCancelRequest(request.requestId)}
+                        >
+                          Cancel Request
+                        </button>
+                      </div>
+                    )}
+
+                    {request.status === 'COMPLETED' && (
+                      <div className="emergency-status-completed">
+                        <div className="flex">
+                          <span>✅</span>
+                          <span className="font-medium">Emergency request completed successfully</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {request.status === 'CANCELLED' && (
+                      <div className="emergency-status-cancelled">
+                        <div className="flex">
+                          <span>❌</span>
+                          <span className="font-medium">Emergency request was cancelled</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
+                ))}
               </div>
-            </div>
+            )}
+          </div>
+
+          <div className="emergency-guidelines">
+            <h4 className="emergency-guidelines-title">🚨 Emergency Guidelines</h4>
+            <ul className="emergency-guidelines-list">
+              <li>• Only use this feature for genuine medical emergencies</li>
+              <li>• Provide accurate location and contact information</li>
+              <li>• Stay calm and follow instructions from emergency responders</li>
+              <li>• Emergency requests will be prioritized based on urgency level</li>
+              <li>• You can cancel requests if the situation improves</li>
+              <li>• All emergency activities are logged for your safety</li>
+            </ul>
           </div>
         </main>
       </div>

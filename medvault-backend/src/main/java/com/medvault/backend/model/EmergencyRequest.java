@@ -55,6 +55,6 @@ public class EmergencyRequest {
     }
     
     public enum RequestStatus {
-        PENDING, RESPONDED, RESOLVED
+        PENDING, ACCEPTED, RESPONDED, COMPLETED, CANCELLED
     }
 }
